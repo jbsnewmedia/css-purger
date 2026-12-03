@@ -23,6 +23,7 @@ composer require jbsnewmedia/css-purger
 * Easily extendable via subclassing
 * No external dependencies
 * Bootstrap integration example included
+* Font Awesome vendor (`Vendors\FontAwesome`)
 
 ---
 
@@ -57,6 +58,25 @@ $purger->addSelectors([
 file_put_contents('./assets/css/bootstrap-purged.css', $purger->generateOutput(false)); // readable
 file_put_contents('./assets/css/bootstrap-purged.min.css', $purger->generateOutput());   // minified
 ```
+
+---
+
+## 🔤 Font Awesome
+
+`Vendors\FontAwesome` purges Font Awesome (`all.css`, tested with 7.x). It keeps the license header and all `@font-face` rules, splits selector lists only outside of parentheses (`:is(.fas, .fab)::before` stays intact), keeps `:root`/`:host` and keyframes, and ignores classes inside `:not(...)`. `:is(...)`/`:where(...)` match when one alternative is used. Add classes with a leading dot:
+
+```php
+use JBSNewMedia\CssPurger\Vendors\FontAwesome;
+
+$purger = new FontAwesome('./vendor/fortawesome/font-awesome/css/all.css');
+$purger->prepareContent();
+$purger->runContent();
+$purger->addSelectors(['.fa-solid', '.fa-brands', '.fa-phone', '.fa-facebook']);
+
+file_put_contents('./assets/css/fontawesome-purged.min.css', $purger->generateOutput());
+```
+
+Override `isClassInList()` for other lookups (e.g. prefixes).
 
 ---
 
